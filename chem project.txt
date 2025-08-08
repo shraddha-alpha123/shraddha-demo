@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periodic Table Jigsaw</title>
+    <style>
+        #puzzle-container {
+            display: grid;
+            grid-template-columns: repeat(18, 55px);
+            grid-template-rows: repeat(7, 55px);
+            border: 2px solid rgb(87, 174, 170);
+            box-sizing: border-box;
+            width:fit-content;
+            margin: 20px auto;
+            border-radius: 5px;
+        }
+
+        .puzzle-slot {
+            background-color: rgb(247, 243, 243);
+            width: 54px;
+            height: 54px;
+            border-right: 1px dashed gray;
+            border-bottom: 1px dashed gray;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .puzzle-slot:nth-child(18n) {
+            border-right:none;
+}
+.puzzle-slot:nth-child(n+109) {
+    border-bottom: none;
+}
+
+        #element-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px auto;
+            width: 900px;
+        }
+
+        .element-piece {
+            border-radius: 5px;
+            margin:1px;
+            width: 50px;
+            height: 50px;
+            border: 0.5px solid rgb(234, 249, 31);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+            background-color: lightblue;
+        }
+
+        .element-piece.dragging {
+            opacity: 0.5;
+        }
+
+        /* Color group classes */
+        .alkali-metals {
+            background-color: #ffcc99; /* Pastel Yellow for Alkali Metals */
+            color:#82572c;
+        }
+
+        .alkaline-earth-metals {
+            background-color: #99ff99; /* Pastel Green for Alkaline Earth Metals */
+            color:#257425;
+        }
+
+        .halogens {
+            background-color: #fc9595; /* Pastel Red for Halogens */
+            color:#650505;
+        }
+
+        .noble-gases {
+            background-color: #ccccff; /* Pastel Blue for Noble Gases */
+            color:#07078d;
+        }
+
+        .metalloids {
+            background-color: #ffccff; /* Pastel Pink for Metalloids */
+            color:#5e055e;
+        }
+
+        .nonmetals {
+            background-color: #ccffcc; /* Pastel Light Green for Nonmetals */
+            color:#066706;
+        }
+    </style>
+</head>
+<body>
+    <div id="puzzle-container"></div>
+    <div id="element-bank"></div>
+
+    <script>
+        const periodicTable = [
+            { symbol: "H", number: 1, row: 1, col: 1, group: "Alkali Metals" },
+            { symbol: "He", number: 2, row: 1, col: 18, group: "Noble Gases" },
+            { symbol: "Li", number: 3, row: 2, col: 1, group: "Alkali Metals" },
+            { symbol: "Be", number: 4, row: 2, col: 2, group: "Alkaline Earth Metals" },
+            { symbol: "B", number: 5, row: 2, col: 13, group: "Metalloids" },
+            { symbol: "C", number: 6, row: 2, col: 14, group: "Nonmetals" },
+            { symbol: "N", number: 7, row: 2, col: 15, group: "Nonmetals" },
+            { symbol: "O", number: 8, row: 2, col: 16, group: "Nonmetals" },
+            { symbol: "F", number: 9, row: 2, col: 17, group: "Halogens" },
+            { symbol: "Ne", number: 10, row: 2, col: 18, group: "Noble Gases" },
+            { symbol: "Na", number: 11, row: 3, col: 1, group: "Alkali Metals" },
+            { symbol: "Mg", number: 12, row: 3, col: 2, group: "Alkaline Earth Metals" },
+            { symbol: "Al", number: 13, row: 3, col: 13, group: "Metalloids" },
+            { symbol: "Si", number: 14, row: 3, col: 14, group: "Metalloids" },
+            { symbol: "P", number: 15, row: 3, col: 15, group: "Nonmetals" },
+            { symbol: "S", number: 16, row: 3, col: 16, group: "Nonmetals" },
+            { symbol: "Cl", number: 17, row: 3, col: 17, group: "Halogens" },
+            { symbol: "Ar", number: 18, row: 3, col: 18, group: "Noble Gases" },
+            { symbol: "K", number: 19, row: 4, col: 1, group: "Alkali Metals" },
+            { symbol: "Ca", number: 20, row: 4, col: 2, group: "Alkaline Earth Metals" },
+            { symbol: "Sc", number: 21, row: 4, col: 3, group: "Transition Metals" },
+            { symbol: "Ti", number: 22, row: 4, col: 4, group: "Transition Metals" },
+            { symbol: "V", number: 23, row: 4, col: 5, group: "Transition Metals" },
+            { symbol: "Cr", number: 24, row: 4, col: 6, group: "Transition Metals" },
+            { symbol: "Mn", number: 25, row: 4, col: 7, group: "Transition Metals" },
+            { symbol: "Fe", number: 26, row: 4, col: 8, group: "Transition Metals" },
+            { symbol: "Co", number: 27, row: 4, col: 9, group: "Transition Metals" },
+            { symbol: "Ni", number: 28, row: 4, col: 10, group: "Transition Metals" },
+            { symbol: "Cu", number: 29, row: 4, col: 11, group: "Transition Metals" },
+            { symbol: "Zn", number: 30, row: 4, col: 12, group: "Transition Metals" },
+            { symbol: "Ga", number: 31, row: 4, col: 13, group: "Metalloids" },
+            { symbol: "Ge", number: 32, row: 4, col: 14, group: "Metalloids" },
+            { symbol: "As", number: 33, row: 4, col: 15, group: "Metalloids" },
+            { symbol: "Se", number: 34, row: 4, col: 16, group: "Nonmetals" },
+            { symbol: "Br", number: 35, row: 4, col: 17, group: "Halogens" },
+            { symbol: "Kr", number: 36, row: 4, col: 18, group: "Noble Gases" },
+            { symbol: "Rb", number: 37, row: 5, col: 1, group: "Alkali Metals" },
+            { symbol: "Sr", number: 38, row: 5, col: 2, group: "Alkaline Earth Metals" },
+            { symbol: "Y", number: 39, row: 5, col: 3, group: "Transition Metals" },
+            { symbol: "Zr", number: 40, row: 5, col: 4, group: "Transition Metals" },
+            { symbol: "Nb", number: 41, row: 5, col: 5, group: "Transition Metals" },
+            { symbol: "Mo", number: 42, row: 5, col: 6, group: "Transition Metals" },
+            { symbol: "Tc", number: 43, row: 5, col: 7, group: "Transition Metals" },
+            { symbol: "Ru", number: 44, row: 5, col: 8, group: "Transition Metals" },
+            { symbol: "Rh", number: 45, row: 5, col: 9, group: "Transition Metals" },
+            { symbol: "Pd", number: 46, row: 5, col: 10, group: "Transition Metals" },
+            { symbol: "Ag", number: 47, row: 5, col: 11, group: "Transition Metals" },
+            { symbol: "Cd", number: 48, row: 5, col: 12, group: "Transition Metals" },
+            { symbol: "In", number: 49, row: 5, col: 13, group: "Metalloids" },
+            { symbol: "Sn", number: 50, row: 5, col: 14, group: "Metalloids" },
+            { symbol: "Sb", number: 51, row: 5, col: 15, group: "Metalloids" },
+            { symbol: "I", number: 52, row: 5, col: 16, group: "Halogens" },
+            { symbol: "Xe", number: 53, row: 5, col: 17, group: "Noble Gases" },
+            { symbol: "Cs", number: 54, row: 6, col: 1, group: "Alkali Metals" },
+        ];
+
+        const puzzleContainer = document.getElementById("puzzle-container");
+        const elementBank = document.getElementById("element-bank");
+
+        // Shuffle the elements randomly
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]]; // Swap elements
+            }
+        }
+
+        shuffleArray(periodicTable);  // Shuffle elements
+
+        // Create puzzle slots
+        for (let row = 1; row <= 7; row++) {
+            for (let col = 1; col <= 18; col++) {
+                const slot = document.createElement("div");
+                slot.classList.add("puzzle-slot");
+                slot.dataset.row = row;
+                slot.dataset.col = col;
+                puzzleContainer.appendChild(slot);
+            }
+        }
+
+        // Create element pieces in the bank
+        periodicTable.forEach(element => {
+            const piece = document.createElement("div");
+            piece.classList.add("element-piece");
+
+            // Add group class based on the element's group
+            const groupClass = element.group.toLowerCase().replace(/\s+/g, '-');
+            piece.classList.add(groupClass);
+
+            piece.textContent = element.symbol;
+            piece.draggable = true;
+            piece.dataset.number = element.number;
+
+            piece.addEventListener("dragstart", (event) => {
+                event.dataTransfer.setData("text/plain", event.target.dataset.number);
+                event.target.classList.add("dragging");
+            });
+
+            piece.addEventListener("dragend", (event) => {
+                event.target.classList.remove("dragging");
+            });
+
+            elementBank.appendChild(piece);
+        });
+
+        // Add drag and drop functionality to slots
+        puzzleContainer.addEventListener("dragover", (event) => {
+            event.preventDefault();
+        });
+
+        puzzleContainer.addEventListener("drop", (event) => {
+            event.preventDefault();
+            const elementNumber = event.dataTransfer.getData("text/plain");
+            const slot = event.target.closest(".puzzle-slot");
+
+            if (slot && !slot.firstChild) {
+                const element = periodicTable.find(e => e.number === parseInt(elementNumber));
+                if (element && parseInt(slot.dataset.row) === element.row && parseInt(slot.dataset.col) === element.col) {
+                    const piece = document.querySelector(.element-piece[data-number="${elementNumber}"]);
+                    slot.appendChild(piece);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
